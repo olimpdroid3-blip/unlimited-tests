@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { renderTowerLine, renderTowerListText, type TowerOrigin } from "./tower-origin.ts";
+import {
+  isPlacedTowerVisibleInList,
+  renderTowerLine,
+  renderTowerListText,
+  type TowerOrigin,
+} from "./tower-origin.ts";
 
 const telegramOrigin: TowerOrigin = {
   tower_id: "3.6.1",
@@ -35,5 +40,78 @@ test("tower list leaves one blank line between entries", () => {
   assert.equal(
     renderTowerListText(["first tower", "second tower"]),
     "🏰 <b>Вежі</b>\n\nfirst tower\n\nsecond tower",
+  );
+});
+
+test("active tower is visible in the telegram list", () => {
+  assert.equal(
+    isPlacedTowerVisibleInList({
+      placed: true,
+      removed: false,
+      destroyed: false,
+      nickname: "Zakhard",
+    }),
+    true,
+  );
+});
+
+test("destroyed tower is excluded from the telegram list", () => {
+  assert.equal(
+    isPlacedTowerVisibleInList({
+      placed: true,
+      removed: false,
+      destroyed: true,
+      nickname: "Zakhard",
+    }),
+    false,
+  );
+});
+
+test("removed tower is excluded from the telegram list", () => {
+  assert.equal(
+    isPlacedTowerVisibleInList({
+      placed: true,
+      removed: true,
+      destroyed: false,
+      nickname: "Zakhard",
+    }),
+    false,
+  );
+});
+
+test("breached tower remains visible in the telegram list", () => {
+  assert.equal(
+    isPlacedTowerVisibleInList({
+      placed: true,
+      removed: false,
+      destroyed: false,
+      breached: true,
+      nickname: "Zakhard",
+    }),
+    true,
+  );
+});
+
+test("tower with only screenshot is visible in the telegram list", () => {
+  assert.equal(
+    isPlacedTowerVisibleInList({
+      placed: true,
+      removed: false,
+      destroyed: false,
+      screenshot_url: "https://example.com/shot.jpg",
+    }),
+    true,
+  );
+});
+
+test("tower without nickname and screenshot is excluded from the telegram list", () => {
+  assert.equal(
+    isPlacedTowerVisibleInList({
+      placed: true,
+      removed: false,
+      destroyed: false,
+      nickname: "   ",
+    }),
+    false,
   );
 });

@@ -59,6 +59,25 @@ export const CB_TOWER_BREACH_PREFIX = "tower:breach:";
 export const CB_TOWER_BREACH_CONFIRM_PREFIX = "tower:breach:yes:";
 export const CB_TOWER_BREACH_CANCEL_PREFIX = "tower:breach:no:";
 
+/**
+ * Determines whether a placed defense row should be listed in the active
+ * Telegram towers list. Destroyed or removed defenses are excluded.
+ */
+export function isPlacedTowerVisibleInList(tower: {
+  placed?: boolean | null;
+  removed?: boolean | null;
+  destroyed?: boolean | null;
+  nickname?: string | null;
+  screenshot_url?: string | null;
+}): boolean {
+  return (
+    Boolean(tower.placed) &&
+    !tower.removed &&
+    !tower.destroyed &&
+    Boolean((tower.nickname && tower.nickname.trim()) || tower.screenshot_url)
+  );
+}
+
 /** Green checkmark appended to a breached tower in the shared list. */
 export const TOWER_BREACHED_MARK = " ✅";
 
