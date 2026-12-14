@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
-import { ChevronDown, Settings2, X } from "lucide-react";
+import { ChevronDown, Info, Settings2, X } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/db";
@@ -12,6 +12,7 @@ import {
   type TowerParticipant,
 } from "@/lib/tower-participants";
 import { TowerParticipantsEditor } from "@/components/TowerParticipantsEditor";
+import { AwakeningScouting, type AwakeningScoutingProps } from "@/components/AwakeningScouting";
 import { notifyTower, dropTowerRequest, markTowerWebOrigin } from "@/lib/tower-notify.functions";
 import { fileToDataUrl, uploadScreenshot } from "@/lib/screenshot-upload";
 import { HeroPicker, type HeroOption } from "@/components/HeroPicker";
@@ -54,8 +55,10 @@ export function TowerModal({
   defenseVariant,
   onVariantChanged,
   group,
+  scouting,
 }: {
   group: TowerGroup;
+  scouting: Omit<AwakeningScoutingProps, "towerId">;
   towerId: string | null;
   open: boolean;
   existing: Tower | undefined;
@@ -84,9 +87,11 @@ export function TowerModal({
   const [sendingTg, setSendingTg] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [scoutingOpen, setScoutingOpen] = useState(false);
 
   useEffect(() => {
     setSettingsOpen(false);
+    setScoutingOpen(false);
   }, [open, towerId]);
 
   const playersQuery = useQuery({
@@ -333,7 +338,7 @@ export function TowerModal({
           className={`fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-2xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-bottom-2 data-[state=open]:slide-in-from-bottom-2 duration-200 ${lightboxOpen ? "pointer-events-none" : ""}`}
         >
           <div className="sticky -top-5 z-20 -mx-5 -mt-5 flex items-center justify-between gap-2 border-b border-border bg-card px-5 py-3">
-            <Dialog.Title className="text-lg font-semibold text-foreground">
+            <Dialog.Title className="min-w-0 text-lg font-semibold text-foreground">
               🏰 Башня {towerId}
             </Dialog.Title>
             <Dialog.Close asChild>
@@ -373,6 +378,24 @@ export function TowerModal({
                 взаємовиключні. «Зберегти» залишає позначку «Знятий».
               </p>
             </fieldset>
+            <Collapsible open={scoutingOpen} onOpenChange={setScoutingOpen}>
+              <CollapsibleTrigger asChild>
+                <button
+                  type="button"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm font-medium text-secondary-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Info className="h-4 w-4" aria-hidden="true" />
+                  Розвідка
+                  <ChevronDown
+                    className={`ml-auto h-4 w-4 transition-transform ${scoutingOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <AwakeningScouting {...scouting} towerId={towerId} />
+              </CollapsibleContent>
+            </Collapsible>
             {status.removed && (
               <div className="rounded-lg border border-dashed border-border bg-secondary p-3 text-sm">
                 <strong>Деф знятий</strong>
