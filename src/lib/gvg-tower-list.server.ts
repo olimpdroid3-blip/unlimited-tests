@@ -6,6 +6,7 @@ import { deleteTelegramMessage } from "@/lib/gvg-tower-notify.server";
 import { drainBotMessages, setBotMessages } from "@/lib/gvg-bot-messages.server";
 import { listTowerOrigins } from "@/lib/tower-origin.server";
 import {
+  isPlacedTowerVisibleInList,
   renderTowerLine,
   renderTowerListText,
   TOWER_BREACHED_MARK,
@@ -21,6 +22,7 @@ type TowerRow = {
   nickname: string | null;
   screenshot_url: string | null;
   breached: boolean | null;
+  destroyed: boolean | null;
   removed: boolean;
   placed: boolean;
 };
@@ -48,7 +50,7 @@ export async function handleTowerListCommand(): Promise<{ ok: boolean; error?: s
   const [{ data, error }, origins] = await Promise.all([
     supabaseAdmin
       .from("towers")
-      .select("tower_id, nickname, screenshot_url, breached, removed, placed"),
+      .select("tower_id, nickname, screenshot_url, breached, destroyed, removed, placed"),
     listTowerOrigins(),
   ]);
   mark("towers + origins loaded");
@@ -59,9 +61,7 @@ export async function handleTowerListCommand(): Promise<{ ok: boolean; error?: s
 
   const rows = (data ?? []) as TowerRow[];
   const filled = rows
-    .filter(
-      (r) => !isMirrorRow(r.tower_id) && r.placed && !r.removed && (r.nickname || r.screenshot_url),
-    )
+    .filter((r) => !isMirrorRow(r.tower_id) && isPlacedTowerVisibleInList(r))
     .sort((a, b) => compareTowerIds(a.tower_id, b.tower_id));
   const ordered = rows
     .filter((r) => isMirrorRow(r.tower_id))
