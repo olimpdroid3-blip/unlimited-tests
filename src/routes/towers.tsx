@@ -13,11 +13,7 @@ import { TowerModal } from "@/components/TowerModal";
 import { MirrorOrderModal } from "@/components/MirrorOrderModal";
 import { isMirrorRow, MIRROR_PREFIX, VALID_TOWER_IDS } from "@/lib/mirror-order";
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  getTowerCardStatusFlags,
-  getTowerStatuses,
-  TOWER_STATUS_LABELS,
-} from "@/lib/tower-status";
+import { getTowerCardStatusFlags, getTowerStatuses, TOWER_STATUS_LABELS } from "@/lib/tower-status";
 
 export const Route = createFileRoute("/towers")({
   head: () => ({
@@ -151,7 +147,9 @@ function HomePage() {
       else if (result.cleanupWarning) toast.warning(result.cleanupWarning);
       else toast.success("Вежі архівовано. Розпочато новий матч розвідки.");
     } catch {
-      toast.error("Не вдалося підтвердити результат очищення. Дані оновлюються; перевірте їх перед повторною спробою.");
+      toast.error(
+        "Не вдалося підтвердити результат очищення. Дані оновлюються; перевірте їх перед повторною спробою.",
+      );
     } finally {
       setClearOpen(false);
       setConfirmOpen(false);
@@ -368,7 +366,12 @@ function HomePage() {
           </button>
         </div>
 
-        <AwakeningScouting data={scouting.data} loading={scouting.isFetching} error={scouting.isError} onRefresh={() => void scouting.refetch()} />
+        <AwakeningScouting
+          data={scouting.data}
+          loading={scouting.isFetching}
+          error={scouting.isError}
+          onRefresh={() => void scouting.refetch()}
+        />
       </main>
 
       <MirrorOrderModal
@@ -379,6 +382,12 @@ function HomePage() {
 
       <TowerModal
         towerId={selected}
+        scouting={{
+          data: scouting.data,
+          loading: scouting.isFetching,
+          error: scouting.isError,
+          onRefresh: () => void scouting.refetch(),
+        }}
         open={modalOpen}
         existing={existing}
         group={selectedGroup}
