@@ -140,8 +140,8 @@ function BattlePowerPage() {
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [sortKey, setSortKey] = useState<BattlePowerSortKey>("nickname");
-  const [sortDirection, setSortDirection] = useState<BattlePowerSortDirection>("asc");
+  const [sortKey, setSortKey] = useState<BattlePowerSortKey>("power1");
+  const [sortDirection, setSortDirection] = useState<BattlePowerSortDirection>("desc");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState(emptyFilters);
 
@@ -575,8 +575,8 @@ function BattlePowerPage() {
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
               <div className="col-span-2 sm:col-span-3">{nicknameInput}</div>
               {powerInputs}
-              <label className="grid gap-1 text-xs font-medium">
-                Склад
+              <label className="grid text-xs font-medium">
+                <span className="sr-only">Склад</span>
                 <select
                   value={squad ?? "unassigned"}
                   onChange={(event) => setSquad(parseSquad(event.target.value))}
