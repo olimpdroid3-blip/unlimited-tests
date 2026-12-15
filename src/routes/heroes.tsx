@@ -5,11 +5,12 @@ import { Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppHeader } from "@/components/AppHeader";
+import { PlayerSelectField } from "@/components/PlayerSelectField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/lib/db";
-import { findPlayerIdByNickname, getNickCookie } from "@/lib/nickname";
+import { findPlayerIdByNickname, getNickCookie, type NicknameOption } from "@/lib/nickname";
 import {
   HERO_STATES,
   fillUnknown,
@@ -23,6 +24,9 @@ import {
 import { RESOURCE_BACK_LINKS } from "@/lib/resource-navigation";
 
 export const Route = createFileRoute("/heroes")({
+  validateSearch: (search: Record<string, unknown>): { playerId?: string } => ({
+    playerId: typeof search.playerId === "string" ? search.playerId : undefined,
+  }),
   head: () => ({ meta: [{ title: "Мої герої — NoNameClan" }] }),
   component: HeroesPage,
 });
@@ -50,6 +54,8 @@ async function loadCollection(playerId: string): Promise<HeroDraft> {
 }
 
 function HeroesPage() {
+  const { playerId } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [nick, setNick] = useState<string>();
   useEffect(() => setNick(getNickCookie()), []);
   const players = useQuery({
@@ -63,7 +69,8 @@ function HeroesPage() {
       return data;
     },
   });
-  const playerId = findPlayerIdByNickname(players.data ?? [], nick ?? "");
+  const selectedId = playerId ?? findPlayerIdByNickname(players.data ?? [], nick ?? "");
+  const selected = players.data?.find((player) => player.id === selectedId);
   const back = RESOURCE_BACK_LINKS["/heroes"];
 
   return (
@@ -74,13 +81,22 @@ function HeroesPage() {
         <Link to={back.to} className="rounded-lg border bg-secondary px-3 py-1.5 text-xs">
           ← {back.label}
         </Link>
-        <div className="my-5">
-          <h1 className="text-2xl font-bold tracking-tight">Мої герої</h1>
-          {playerId && (
+        <div className="my-5 grid gap-4 sm:grid-cols-2 sm:items-end">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Мої герої</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Колекція гравця <strong className="text-foreground">{nick}</strong> · у порядку
-              галереї
+              Оберіть гравця, щоб переглянути або змінити його колекцію.
             </p>
+          </div>
+          {!!players.data?.length && (
+            <PlayerSelectField
+              id="hero-player"
+              players={players.data}
+              value={selected?.id}
+              onValueChange={(nextId) => {
+                if (nextId !== selected?.id) void navigate({ search: { playerId: nextId } });
+              }}
+            />
           )}
         </div>
         {players.isError ? (
@@ -89,13 +105,13 @@ function HeroesPage() {
           </button>
         ) : players.isPending || nick === undefined ? (
           <p>Завантаження…</p>
-        ) : playerId ? (
-          <Collection key={playerId} playerId={playerId} />
+        ) : selected ? (
+          <Collection key={selected.id} player={selected} />
         ) : (
           <p>
-            Щоб заповнити колекцію,{" "}
+            Немає потрібного ніку?{" "}
             <Link className="font-medium text-primary underline" to="/">
-              збережіть свій нік на головній сторінці
+              Додайте його на головній сторінці
             </Link>
             .
           </p>
@@ -105,7 +121,8 @@ function HeroesPage() {
   );
 }
 
-function Collection({ playerId }: { playerId: string }) {
+function Collection({ player }: { player: NicknameOption }) {
+  const playerId = player.id;
   const gallery = useQuery({ queryKey: ["heroes", "gallery"], queryFn: loadGallery });
   const collection = useQuery({
     queryKey: ["player-heroes", playerId],
@@ -130,20 +147,21 @@ function Collection({ playerId }: { playerId: string }) {
     return <p>Завантаження колекції…</p>;
   }
   if (!gallery.data.length) return <p>У базі поки немає героїв.</p>;
-  return <Editor playerId={playerId} heroes={gallery.data} saved={collection.data} />;
+  return <Editor player={player} heroes={gallery.data} saved={collection.data} />;
 }
 
 const filters = { all: "Усі", owned: "Є", missing: "Немає", unknown: "Не вказано" };
 
 function Editor({
-  playerId,
+  player,
   heroes,
   saved,
 }: {
-  playerId: string;
+  player: NicknameOption;
   heroes: Hero[];
   saved: HeroDraft;
 }) {
+  const playerId = player.id;
   const client = useQueryClient();
   const [draft, setDraft] = useState<HeroDraft>({});
   const [search, setSearch] = useState("");
@@ -156,7 +174,9 @@ function Editor({
   const changes = heroChanges(playerId, saved, draft);
   const dirty = changes.length > 0;
   useBlocker({
-    shouldBlockFn: () => saving || (dirty && !window.confirm("Вийти без збереження змін?")),
+    shouldBlockFn: () =>
+      saving ||
+      (dirty && !window.confirm(`Відхилити незбережені зміни гравця ${player.nickname}?`)),
     enableBeforeUnload: dirty || saving,
   });
 
@@ -193,7 +213,7 @@ function Editor({
       if (error) throw error;
       client.setQueryData(["player-heroes", playerId], states);
       setDraft({});
-      toast.success("Колекцію збережено");
+      toast.success(`Колекцію гравця ${player.nickname} збережено`);
     } catch {
       toast.error("Не вдалося зберегти зміни. Спробуйте ще раз.");
     } finally {
@@ -260,8 +280,8 @@ function Editor({
       )}
       {dirty && (
         <div className="sticky bottom-0 z-20 mt-4 flex flex-wrap items-center justify-end gap-2 border-t bg-background py-3">
-          <span className="mr-auto text-sm" aria-live="polite">
-            Змінено {changes.length}
+          <span className="mr-auto max-w-full truncate text-sm" aria-live="polite">
+            <strong>{player.nickname}</strong> · Змінено {changes.length}
           </span>
           <Button
             variant="outline"
