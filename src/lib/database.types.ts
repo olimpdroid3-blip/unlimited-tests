@@ -1,6 +1,8 @@
 // Database types for the GvG Supabase project (aabaapmktkfwmvgcirxb).
 // Generated from the PostgREST schema of that project.
 
+import type { HeroState } from "./player-heroes";
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -143,6 +145,9 @@ export type Database = {
           created_at: string;
           icon_url: string | null;
           id: string;
+          in_gallery: boolean;
+          gallery_order: number | null;
+          gallery_name: string | null;
           name_en: string;
           name_ru: string;
           source_icon_url: string | null;
@@ -152,6 +157,9 @@ export type Database = {
           created_at?: string;
           icon_url?: string | null;
           id?: string;
+          in_gallery?: boolean;
+          gallery_order?: number | null;
+          gallery_name?: string | null;
           name_en: string;
           name_ru: string;
           source_icon_url?: string | null;
@@ -161,6 +169,9 @@ export type Database = {
           created_at?: string;
           icon_url?: string | null;
           id?: string;
+          in_gallery?: boolean;
+          gallery_order?: number | null;
+          gallery_name?: string | null;
           name_en?: string;
           name_ru?: string;
           source_icon_url?: string | null;
@@ -196,6 +207,12 @@ export type Database = {
           rarity?: "epic" | "legendary" | null;
           updated_at?: string;
         };
+        Relationships: [];
+      };
+      player_heroes: {
+        Row: { player_id: string; hero_id: string; state: HeroState; updated_at: string };
+        Insert: { player_id: string; hero_id: string; state: HeroState; updated_at?: string };
+        Update: { state?: HeroState; updated_at?: string };
         Relationships: [];
       };
       player_mob_levels: {

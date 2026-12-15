@@ -5,6 +5,7 @@ export type ResourceRoute =
   | "/walkthroughs"
   | "/battle-power"
   | "/mob-levels"
+  | "/heroes"
   | "/defenses"
   | "/videos";
 
@@ -21,6 +22,7 @@ export const RESOURCE_BACK_LINKS = {
   "/walkthroughs": { label: "На головну", to: "/" },
   "/battle-power": { label: "Назад", to: "/progress" },
   "/mob-levels": { label: "Назад", to: "/progress" },
+  "/heroes": { label: "Назад", to: "/progress" },
   "/defenses": { label: "Назад", to: "/walkthroughs" },
   "/videos": { label: "Назад", to: "/walkthroughs" },
 } as const;
@@ -35,8 +37,8 @@ export const LANDING_SECTIONS: ResourceSection[] = [
   {
     to: "/progress",
     icon: "💪",
-    title: "БС та моби",
-    subtitle: "Бойова сила · рівні мобів",
+    title: "БС, моби та герої",
+    subtitle: "Бойова сила · рівні мобів · колекція героїв",
   },
   {
     to: "/walkthroughs",
@@ -64,6 +66,12 @@ export const PLAYER_PROGRESS_SECTIONS: ResourceSection[] = [
     icon: "👾",
     title: "Рівні мобів",
     subtitle: "Перегляд і редагування мобів учасників",
+  },
+  {
+    to: "/heroes",
+    icon: "⚔️",
+    title: "Мої герої",
+    subtitle: "Колекція героїв і рівні пробудження",
   },
 ];
 
