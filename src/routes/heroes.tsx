@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/lib/db";
+import { loadGallery, loadHeroPlayers } from "@/lib/player-heroes-ui";
 import { findPlayerIdByNickname, getNickCookie, type NicknameOption } from "@/lib/nickname";
 import {
   HERO_STATES,
@@ -31,17 +32,6 @@ export const Route = createFileRoute("/heroes")({
   component: HeroesPage,
 });
 
-async function loadGallery() {
-  const { data, error } = await supabase
-    .from("heroes")
-    .select("id,name_en,name_ru,icon_url,gallery_name,gallery_order")
-    .eq("in_gallery", true)
-    .order("gallery_order")
-    .order("name_ru");
-  if (error) throw error;
-  return data;
-}
-
 type Hero = Awaited<ReturnType<typeof loadGallery>>[number];
 
 async function loadCollection(playerId: string): Promise<HeroDraft> {
@@ -60,14 +50,7 @@ function HeroesPage() {
   useEffect(() => setNick(getNickCookie()), []);
   const players = useQuery({
     queryKey: ["nickname-options"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("battle_power")
-        .select("id,nickname")
-        .order("nickname");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: loadHeroPlayers,
   });
   const selectedId = playerId ?? findPlayerIdByNickname(players.data ?? [], nick ?? "");
   const selected = players.data?.find((player) => player.id === selectedId);
@@ -196,7 +179,7 @@ function Editor({
   function fill(value: "owned" | "missing") {
     if (
       window.confirm(
-        `Позначити «${HERO_STATES[value]}» для непозначених героїв у вибірці (${unknown.length})?`,
+        `Позначити «${value === "owned" ? "Є (A0)" : HERO_STATES[value]}» для непозначених героїв у вибірці (${unknown.length})?`,
       )
     ) {
       setDraft(fillUnknown(unknown, draft, value));
@@ -212,6 +195,7 @@ function Editor({
         .upsert(changes, { onConflict: "player_id,hero_id" });
       if (error) throw error;
       client.setQueryData(["player-heroes", playerId], states);
+      void client.invalidateQueries({ queryKey: ["scouting-players"] });
       setDraft({});
       toast.success(`Колекцію гравця ${player.nickname} збережено`);
     } catch {
@@ -251,7 +235,7 @@ function Editor({
         </div>
       </div>
       <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-        <p>Оберіть «Є» або рівень пробудження. Усі пробуджені герої входять до «Є».</p>
+        <p>«Є» означає A0. Для пробудженого героя оберіть рівень від A1 до A5.</p>
         {unknown.length > 0 && (
           <div className="flex items-center gap-2 text-xs">
             Для непозначених ({unknown.length})

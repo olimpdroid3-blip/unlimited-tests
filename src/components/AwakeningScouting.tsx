@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react";
+import { ScoutingPlayers } from "@/components/ScoutingPlayers";
 import { Button } from "@/components/ui/button";
 import { awakeningLabel, formatBp, scoutingDate, type ScoutingResult } from "@/lib/awakening";
 
@@ -57,7 +58,7 @@ export function AwakeningScouting({
         <div className={towerId ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
           {reports.map((report) => (
             <article
-              key={report.tower_position}
+              key={`${data.match_id}:${report.tower_position}`}
               className="min-w-0 rounded-md border border-border bg-card p-3"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-1 text-sm">
@@ -85,6 +86,12 @@ export function AwakeningScouting({
               <p className="mt-2 text-[10px] text-muted-foreground">
                 Знімок: {scoutingDate(report.captured_at)}
               </p>
+              {towerId && (
+                <ScoutingPlayers
+                  key={JSON.stringify(report.heroes.map((hero) => hero?.name))}
+                  heroes={report.heroes}
+                />
+              )}
             </article>
           ))}
         </div>
