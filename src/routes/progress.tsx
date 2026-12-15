@@ -7,10 +7,10 @@ import { PLAYER_PROGRESS_SECTIONS, RESOURCE_BACK_LINKS } from "@/lib/resource-na
 export const Route = createFileRoute("/progress")({
   head: () => ({
     meta: [
-      { title: "БС та моби — NoNameClan" },
+      { title: "БС, моби та герої — NoNameClan" },
       {
         name: "description",
-        content: "Бойова сила та рівні мобів учасників NoNameClan.",
+        content: "Бойова сила, рівні мобів і герої учасників NoNameClan.",
       },
     ],
   }),
@@ -30,7 +30,7 @@ function PlayerProgressPage() {
           ← {RESOURCE_BACK_LINKS["/progress"].label}
         </Link>
         <div className="mb-8 text-center sm:mb-12">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">БС та моби</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">БС, моби та герої</h1>
           <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
             Оберіть потрібний інструмент
           </p>

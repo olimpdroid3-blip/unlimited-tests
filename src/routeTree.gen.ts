@@ -14,6 +14,7 @@ import { Route as ArchiveRouteImport } from './routes/archive'
 import { Route as BattlePowerRouteImport } from './routes/battle-power'
 import { Route as DefensesRouteImport } from './routes/defenses'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as HeroesRouteImport } from './routes/heroes'
 import { Route as MobLevelsRouteImport } from './routes/mob-levels'
 import { Route as MobsRouteImport } from './routes/mobs'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -53,6 +54,11 @@ const DefensesRoute = DefensesRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HeroesRoute = HeroesRouteImport.update({
+  id: '/heroes',
+  path: '/heroes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MobLevelsRoute = MobLevelsRouteImport.update({
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/battle-power': typeof BattlePowerRoute
   '/defenses': typeof DefensesRoute
   '/faq': typeof FaqRoute
+  '/heroes': typeof HeroesRoute
   '/mob-levels': typeof MobLevelsRoute
   '/mobs': typeof MobsRoute
   '/progress': typeof ProgressRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/battle-power': typeof BattlePowerRoute
   '/defenses': typeof DefensesRoute
   '/faq': typeof FaqRoute
+  '/heroes': typeof HeroesRoute
   '/mob-levels': typeof MobLevelsRoute
   '/mobs': typeof MobsRoute
   '/progress': typeof ProgressRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/battle-power': typeof BattlePowerRoute
   '/defenses': typeof DefensesRoute
   '/faq': typeof FaqRoute
+  '/heroes': typeof HeroesRoute
   '/mob-levels': typeof MobLevelsRoute
   '/mobs': typeof MobsRoute
   '/progress': typeof ProgressRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/battle-power'
     | '/defenses'
     | '/faq'
+    | '/heroes'
     | '/mob-levels'
     | '/mobs'
     | '/progress'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/battle-power'
     | '/defenses'
     | '/faq'
+    | '/heroes'
     | '/mob-levels'
     | '/mobs'
     | '/progress'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/battle-power'
     | '/defenses'
     | '/faq'
+    | '/heroes'
     | '/mob-levels'
     | '/mobs'
     | '/progress'
@@ -276,6 +288,7 @@ export interface RootRouteChildren {
   BattlePowerRoute: typeof BattlePowerRoute
   DefensesRoute: typeof DefensesRoute
   FaqRoute: typeof FaqRoute
+  HeroesRoute: typeof HeroesRoute
   MobLevelsRoute: typeof MobLevelsRoute
   MobsRoute: typeof MobsRoute
   ProgressRoute: typeof ProgressRoute
@@ -328,6 +341,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/heroes': {
+      id: '/heroes'
+      path: '/heroes'
+      fullPath: '/heroes'
+      preLoaderRoute: typeof HeroesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mob-levels': {
@@ -444,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   BattlePowerRoute: BattlePowerRoute,
   DefensesRoute: DefensesRoute,
   FaqRoute: FaqRoute,
+  HeroesRoute: HeroesRoute,
   MobLevelsRoute: MobLevelsRoute,
   MobsRoute: MobsRoute,
   ProgressRoute: ProgressRoute,

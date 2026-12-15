@@ -21,17 +21,18 @@ test("returns each resource page to its direct parent section", () => {
     "/walkthroughs": { label: "На головну", to: "/" },
     "/battle-power": { label: "Назад", to: "/progress" },
     "/mob-levels": { label: "Назад", to: "/progress" },
+    "/heroes": { label: "Назад", to: "/progress" },
     "/defenses": { label: "Назад", to: "/walkthroughs" },
     "/videos": { label: "Назад", to: "/walkthroughs" },
   });
 });
 
-test("groups battle power and mob levels under the БС та моби landing section", () => {
+test("groups battle power and mob levels under the БС, моби та герої landing section", () => {
   assert.deepEqual(
     LANDING_SECTIONS.map(({ title, to }) => ({ title, to })),
     [
       { title: "Вежі", to: "/towers" },
-      { title: "БС та моби", to: "/progress" },
+      { title: "БС, моби та герої", to: "/progress" },
       { title: "Проходки", to: "/walkthroughs" },
       { title: "FAQ та гайди", to: "/faq" },
     ],
@@ -42,6 +43,7 @@ test("groups battle power and mob levels under the БС та моби landing se
     [
       { title: "Бойова Сила", to: "/battle-power" },
       { title: "Рівні мобів", to: "/mob-levels" },
+      { title: "Мої герої", to: "/heroes" },
     ],
   );
 });
