@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getTowerGroup } from "./tower-participants.ts";
 import {
+  getTowerStatusFlags,
   getTowerStatuses,
   getTowerStatusUpdate,
   getTowerSaveUpdate,
@@ -144,25 +146,79 @@ test("saving and changing other statuses preserves do not attack", () => {
   assert.deepEqual(getTowerStatuses(next), ["destroyed", "do_not_attack"]);
 });
 
-test("an inactive copy shows placement instead of its historical damage when another copy is active", () => {
+test("an inactive copy keeps its local damage and removal when another copy is active", () => {
   const flags = getTowerCardStatusFlags(
     { removed: true, destroyed: true, do_not_attack: true },
     true,
-    false,
   );
-  assert.deepEqual(getTowerStatuses(flags), ["placed", "do_not_attack"]);
+  assert.deepEqual(getTowerStatuses(flags), ["destroyed", "removed", "do_not_attack"]);
+  assert.equal(flags.placed, false);
 });
 
 test("without active copies the card keeps local damage but has no placed tag", () => {
-  const flags = getTowerCardStatusFlags({ placed: true, destroyed: true }, false, false);
+  const flags = getTowerCardStatusFlags({ placed: true, destroyed: true }, false);
   assert.deepEqual(getTowerStatuses(flags), ["destroyed"]);
 });
 
 test("an active copy retains its own testing and breached markers", () => {
-  const flags = getTowerCardStatusFlags(
-    { placed: true, breached: true, testing: true },
-    true,
-    true,
-  );
+  const flags = getTowerCardStatusFlags({ placed: true, breached: true, testing: true }, true);
   assert.deepEqual(getTowerStatuses(flags), ["placed", "breached", "testing"]);
+});
+
+for (const damage of ["breached", "destroyed"] as const) {
+  test(`an unplaced copy keeps ${damage} after a status toggle and board refetch`, () => {
+    const towerIds = ["1.6.1", "2.6.1", "3.6.1", "4.6.1"];
+    const variants = towerIds.map((tower_id) => ({ tower_id, variant: 1 }));
+    const towers = [
+      { tower_id: "1.6.1", placed: true, nickname: "Owner", notes: "Shared strategy" },
+      { tower_id: "2.6.1", ...getTowerStatusUpdate(undefined, damage, true, "Owner") },
+    ];
+    const copy = towers[1];
+    assert.equal(copy.placed, false);
+    assert.equal(copy.nickname, null);
+    const group = getTowerGroup("2.6.1", towers, variants);
+    assert.deepEqual(group.placedTowerIds, ["1.6.1"]);
+    assert.deepEqual(group.activeParticipants, [{ nickname: "Owner", comment: "Shared strategy" }]);
+
+    const statuses = towerIds.map((id) => {
+      const local = towers.find((tower) => tower.tower_id === id);
+      const card = getTowerCardStatusFlags(local, group.placedTowerIds.length > 0);
+      assert.equal(card[damage], Boolean(getTowerStatusFlags(local)[damage]), id);
+      return getTowerStatuses(card);
+    });
+    assert.deepEqual(statuses, [["placed"], ["placed", damage], ["placed"], ["placed"]]);
+    assert.deepEqual(getTowerStatuses(copy), [damage]);
+  });
+}
+
+test("card projection preserves every local marker combination with and without active copies", () => {
+  for (const breached of [false, true]) {
+    for (const destroyed of [false, true]) {
+      for (const testing of [false, true]) {
+        for (const removed of [false, true]) {
+          for (const do_not_attack of [false, true]) {
+            const tower = { placed: false, breached, destroyed, testing, removed, do_not_attack };
+            const local = getTowerStatusFlags(tower);
+            for (const hasActiveCopy of [false, true]) {
+              assert.deepEqual(getTowerCardStatusFlags(tower, hasActiveCopy), {
+                ...local,
+                placed: hasActiveCopy && !removed,
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+test("an empty copy only inherits placement, not another copy's damage or testing", () => {
+  assert.deepEqual(getTowerStatuses(getTowerCardStatusFlags(undefined, true)), ["placed"]);
+  assert.deepEqual(getTowerStatuses(getTowerCardStatusFlags(undefined, false)), []);
+  assert.deepEqual(
+    getTowerStatuses(
+      getTowerCardStatusFlags({ placed: null, breached: null, testing: null }, true),
+    ),
+    ["placed"],
+  );
 });

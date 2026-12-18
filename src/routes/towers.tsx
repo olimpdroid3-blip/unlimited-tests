@@ -200,7 +200,6 @@ function HomePage() {
                       const status = getTowerCardStatusFlags(
                         tower,
                         group.placedTowerIds.length > 0,
-                        group.placedTowerIds.includes(id),
                       );
                       const destroyedWithoutCopies =
                         status.destroyed && group.towerIds.length === 1;

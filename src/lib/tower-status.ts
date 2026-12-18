@@ -69,22 +69,11 @@ export function getTowerSaveUpdate(
   };
 }
 
-// Cards summarize availability across copies; modal edits still use local flags.
+// Only placement is shared across copies; every cell keeps its own markers.
 export function getTowerCardStatusFlags(
   tower: TowerStatusRecord | undefined,
   hasActiveCopy: boolean,
-  isActiveCopy: boolean,
 ): TowerStatusFlags {
   const local = getTowerStatusFlags(tower);
-  if (hasActiveCopy && !isActiveCopy) {
-    return {
-      ...local,
-      placed: true,
-      removed: false,
-      destroyed: false,
-      breached: false,
-      testing: false,
-    };
-  }
-  return { ...local, placed: hasActiveCopy };
+  return { ...local, placed: hasActiveCopy && !local.removed };
 }
